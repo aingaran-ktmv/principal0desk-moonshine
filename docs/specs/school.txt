@@ -1,0 +1,94 @@
+# School Schema Specification
+
+## Table: schools
+
+### Fields:
+- id: bigint unsigned, primary key, auto_increment
+- school_no: string(50), unique, indexed, not null
+- school_census_no: string(50), unique, indexed, nullable
+- school_name_en: string(255), not null
+- school_name_ta: string(255), nullable
+- school_name_si: string(255), nullable
+- school_type: enum('government', 'private', 'semi_government', 'international'), not null
+- school_category: enum('1AB', '1C', 'Type2', 'Type3'), not null
+- division: string(100), nullable
+- zone: string(100), nullable
+- district: string(100), nullable
+- province: string(100), nullable
+- address: text, nullable
+- phone: string(20), nullable
+- email: string(255), nullable
+- website: string(255), nullable
+- geo_lat: decimal(10,8), nullable
+- geo_lng: decimal(11,8), nullable
+- school_map_url: text, nullable
+- logo_path: string(255), nullable
+- status: enum('active', 'inactive', 'closed'), default 'active', indexed
+- created_by: bigint unsigned, nullable, foreign key -> users(id)
+- updated_by: bigint unsigned, nullable, foreign key -> users(id)
+- deleted_by: bigint unsigned, nullable, foreign key -> users(id)
+- created_at: timestamp, nullable
+- updated_at: timestamp, nullable
+- deleted_at: timestamp, nullable (soft deletes)
+
+### Indexes:
+- unique: school_no
+- unique: school_census_no
+- index: school_type
+- index: school_category
+- index: status
+- index: district
+- index: province
+- index: deleted_at
+
+### Relationships:
+- belongsTo: created_by -> users(id)
+- belongsTo: updated_by -> users(id)
+- belongsTo: deleted_by -> users(id)
+
+---
+
+## [UI_GROUPS]
+
+### 1) Identity
+- school_no
+- school_census_no
+- school_name_en
+- school_name_ta
+- school_name_si
+- school_type
+- school_category
+- logo_path
+- status
+
+### 2) Contact & Location
+- division
+- zone
+- district
+- province
+- address
+- phone
+- email
+- website
+
+### 3) Geographic Coordinates
+- geo_lat
+- geo_lng
+- school_map_url
+
+### 4) Audit Trail
+- created_by
+- updated_by
+- deleted_by
+- created_at
+- updated_at
+- deleted_at
+
+---
+
+## Notes:
+- All text fields use UTF-8 for multi-language support
+- Soft deletes enabled
+- Audit columns track user actions
+- Geographic coordinates for mapping features
+- Logo upload supported via logo_path

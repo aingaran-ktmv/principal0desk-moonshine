@@ -1,0 +1,120 @@
+# SCHOOL (Context: School)
+# Source of truth for database schema and UI grouping.
+# Used by AI prompt to generate all files (migration → model → MoonShine resources → pages → import/export).
+
+[TABLES]
+
+schools
+  - id: bigIncrements
+  - school_no: string(50), unique, not null
+  - school_census_no: string(50), unique, null
+  - school_name_en: string(255), not null
+  - school_name_ta: string(255), null
+  - school_name_si: string(255), null
+  - school_type: enum['1AB','1C','type21','type2'], not null
+  - school_category: enum['national','province','private','semigovernment'], not null
+  - division: string(100), null
+  - zone: string(100), null
+  - district: string(100), null
+  - province: string(100), null
+  - address: text, null
+  - phone: string(20), null
+  - email: string(255), null
+  - website: string(255), null
+  - established_year: year, null
+  - geo_lat: decimal(10,8), null
+  - geo_lng: decimal(11,8), null
+  - school_map_url: text, null
+  - created_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - updated_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - deleted_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - timestamps, softDeletes
+  [INDEXES]
+    - idx_school_no (school_no)
+    - idx_school_census_no (school_census_no)
+    - idx_school_type (school_type)
+    - idx_school_category (school_category)
+
+school_visions
+  - id: bigIncrements
+  - school_id: unsignedBigInteger, not null (FK->schools.id, on delete cascade)
+  - year: year, not null
+  - vision_en: text, null
+  - vision_ta: text, null
+  - vision_si: text, null
+  - mission_en: text, null
+  - mission_ta: text, null
+  - mission_si: text, null
+  - motto_en: text, null
+  - motto_ta: text, null
+  - motto_si: text, null
+  - logo_url: text, null
+  - created_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - updated_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - deleted_by: unsignedBigInteger, null (FK->users.id, on delete set null)
+  - timestamps, softDeletes
+  [INDEXES]
+    - unique(school_id, year)
+    - idx_school_id (school_id)
+    - idx_year (year)
+
+[RELATIONSHIPS]
+schools 1 -> * school_visions (school_visions.school_id references schools.id, on delete cascade)
+
+[AUDIT]
+- All tables include created_by, updated_by, deleted_by (FK->users.id SET NULL), timestamps, softDeletes.
+
+[UI_GROUPS]
+# Used for both forms and detail (show) pages in MoonShine.
+# Each group defines the section title and the fields with friendly labels.
+
+1) 🏫 School Identity
+   - school_no | "School No"
+   - school_census_no | "Census No"
+   - school_name_en | "School Name (English)"
+   - school_name_ta | "School Name (Tamil)"
+   - school_name_si | "School Name (Sinhala)"
+   - school_type | "School Type"
+   - school_category | "School Category"
+
+2) 📍 Contact & Location
+   - division | "Division"
+   - zone | "Zone"
+   - district | "District"
+   - province | "Province"
+   - address | "Full Address"
+   - phone | "Phone Number"
+   - email | "Email Address"
+   - website | "Website"
+   - established_year | "Established Year"
+   - geo_lat | "Latitude"
+   - geo_lng | "Longitude"
+   - school_map_url | "Google Map Link"
+
+3) 🎯 Vision & Mission
+   - (Subsection: Linked `school_visions` table)
+   - year | "Academic Year"
+   - vision_en | "Vision (English)"
+   - vision_ta | "Vision (Tamil)"
+   - vision_si | "Vision (Sinhala)"
+   - mission_en | "Mission (English)"
+   - mission_ta | "Mission (Tamil)"
+   - mission_si | "Mission (Sinhala)"
+   - motto_en | "Motto (English)"
+   - motto_ta | "Motto (Tamil)"
+   - motto_si | "Motto (Sinhala)"
+   - logo_url | "School Logo"
+
+4) 🧭 Administrative & Audit
+   - created_by | "Created By"
+   - updated_by | "Updated By"
+   - created_at | "Created Date"
+   - updated_at | "Updated Date"
+   - deleted_at | "Deleted Date (if soft-deleted)"
+
+[NOTES]
+- Default sorting: `school_no ASC`
+- Default filter: `school_category` (dropdown) and `district` (dropdown)
+- Relationship selectors:
+  - `school_id` (in school_visions) loads all schools alphabetically.
+  - Cascading select for province → district → zone → division (optional enhancement).
